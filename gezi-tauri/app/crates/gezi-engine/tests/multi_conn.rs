@@ -133,14 +133,16 @@ async fn slow_connections_get_preempted() {
     let addr = listener.local_addr().unwrap();
 
     let requests = Arc::new(AtomicUsize::new(0));
+    let connections = Arc::new(AtomicUsize::new(0));
 
     {
-        let (data, requests) = (data.clone(), requests.clone());
+        let (data, requests, connections) = (data.clone(), requests.clone(), connections.clone());
         tokio::spawn(async move {
             loop {
                 let Ok((mut sock, _)) = listener.accept().await else {
                     return;
                 };
+                connections.fetch_add(1, Ordering::SeqCst);
                 let (data, requests) = (data.clone(), requests.clone());
                 tokio::spawn(async move {
                     let mut buf = vec![0u8; 8192];
@@ -219,6 +221,11 @@ async fn slow_connections_get_preempted() {
     let n = requests.load(Ordering::SeqCst);
     assert!(n > 8, "只收到 {n} 个请求，说明慢连接没有被抢占重连");
     assert!(n <= 8 + 8, "抢占次数 {n} 异常，预算控制可能失效");
+
+    // 核心验证：每个 Range 请求都走**新的 TCP 连接**。
+    // 若 reqwest 从连接池复用了被限速的旧连接，抢占就只是假动作。
+    let conns = connections.load(Ordering::SeqCst);
+    assert_eq!(conns, n, "有请求复用了旧连接（{conns} 个连接 / {n} 个请求），抢占无法换连接");
 
     let _ = std::fs::remove_dir_all(&dir);
 }

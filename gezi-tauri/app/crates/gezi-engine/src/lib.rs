@@ -13,7 +13,9 @@
 //! 新实现：
 //! - 分片按**固定大小**（默认 8MB）切，片数由文件大小决定；
 //! - 队列 + worker 池：谁空谁取，无长尾；
-//! - **慢连接抢占**：单连接速率持续低于阈值 → 砍掉连接、把剩余区间放回队头重连；
+//! - **慢连接抢占**：单连接速率持续低于阈值 → 砍掉连接、把剩余区间放回队头重连。
+//!   重连**必须是新的 TCP 连接**（禁用连接池 + HTTP/1.1 + `Connection: close`），
+//!   否则复用被限速的旧连接等于没抢；抢占额度由令牌桶持续补充，用完就放弃只会稳在低速。
 //! - 记账全是原子量，进度 200ms 节流上报，不再每收一块数据抢一次锁；
 //! - 下载走 [`gezi_net::build_download_client`]：没有整体请求超时，只有读超时兜底。
 use futures_util::StreamExt;
@@ -42,8 +44,8 @@ const SPEED_WINDOW: Duration = Duration::from_secs(2);
 const MIN_PREEMPT_REMAIN: i64 = 2 * 1024 * 1024;
 /// 默认慢连接阈值：128KB/s（低于它说明这条连接基本没在跑）。
 pub const DEFAULT_MIN_SPEED: u64 = 128 * 1024;
-/// 同一片最多抢占几次，防止「一直重连一直慢」的抖动。
-const MAX_PREEMPT_PER_CHUNK: u8 = 3;
+/// 同一片最多抢占几次（真正的限流靠全局令牌桶，这里只是防止单片死循环）。
+const MAX_PREEMPT_PER_CHUNK: u8 = 30;
 
 #[derive(Debug, Clone)]
 pub struct DownloadOptions {
@@ -165,8 +167,11 @@ struct Ctx {
     total: u64,
     queue: StdMutex<VecDeque<usize>>,
     preempts: Vec<AtomicU8>,
-    /// 剩余可抢占次数（防止限速时疯狂重连）。
-    preempt_budget: AtomicUsize,
+    /// 抢占令牌：每秒补充 workers 个，上限 2×workers。
+    /// 这样「重连换连接」能持续做，又不会在限速时疯狂握手。
+    preempt_tokens: AtomicUsize,
+    /// 诊断用：累计抢占次数。
+    preempt_total: AtomicUsize,
     min_speed: u64,
     cancel: CancellationToken,
     failed: AtomicBool,
@@ -201,6 +206,7 @@ async fn fetch(
         .client
         .get(&ctx.url)
         .header("Range", format!("bytes={}-{}", abs_start, chunk.end))
+        .header("Connection", "close")
         .header("User-Agent", &ctx.ua)
         .header("Referer", &ctx.referer)
         .header("Cookie", &ctx.cookie)
@@ -288,13 +294,14 @@ fn should_preempt(ctx: &Ctx, idx: usize, bytes: u64, elapsed: Duration, pos: i64
     }
     // 全局预算：限速是整个账号级别的，抢太多次也没用。
     if ctx
-        .preempt_budget
+        .preempt_tokens
         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |b| b.checked_sub(1))
         .is_err()
     {
         return false;
     }
     ctx.preempts[idx].fetch_add(1, Ordering::Relaxed);
+    ctx.preempt_total.fetch_add(1, Ordering::Relaxed);
     true
 }
 
@@ -429,7 +436,8 @@ pub async fn download(
         total: total_u,
         queue: StdMutex::new(queue),
         preempts: (0..base.chunks.len()).map(|_| AtomicU8::new(0)).collect(),
-        preempt_budget: AtomicUsize::new(workers * 4),
+        preempt_tokens: AtomicUsize::new(workers),
+        preempt_total: AtomicUsize::new(0),
         min_speed: opts.min_speed,
         cancel: cancel.clone(),
         failed: AtomicBool::new(false),
@@ -477,6 +485,56 @@ pub async fn download(
         })
     };
 
+    // 抢占令牌补充：每秒补充 workers 个，上限 2×workers。
+    // 限速是持续性的，「抢几次就放弃」只会让速度稳定在低位；持续节流地抢，
+    // 才能让每条连接尽量停在新建初期的快车道上。
+    let refiller = {
+        let ctx = ctx.clone();
+        let cancel = cancel.clone();
+        let cap = workers * 2;
+        tokio::spawn(async move {
+            loop {
+                tokio::select! {
+                    _ = cancel.cancelled() => break,
+                    _ = tokio::time::sleep(Duration::from_secs(1)) => {
+                        let _ = ctx.preempt_tokens.fetch_update(
+                            Ordering::Relaxed, Ordering::Relaxed,
+                            |v| Some((v + workers).min(cap)),
+                        );
+                    }
+                }
+            }
+        })
+    };
+
+    // 诊断：每 10 秒把实际吞吐 / 累计抢占次数写到后端日志，
+    // 便于判断「降速到底是连接被限速，还是账号级总带宽上限」。
+    let monitor = {
+        let ctx = ctx.clone();
+        let cancel = cancel.clone();
+        tokio::spawn(async move {
+            let mut last = ctx.downloaded.load(Ordering::Relaxed);
+            let mut tick = Instant::now();
+            loop {
+                tokio::select! {
+                    _ = cancel.cancelled() => break,
+                    _ = tokio::time::sleep(Duration::from_secs(10)) => {
+                        let now = ctx.downloaded.load(Ordering::Relaxed);
+                        let kib_s = (now.saturating_sub(last)) as f64
+                            / tick.elapsed().as_secs_f64().max(0.001) / 1024.0;
+                        eprintln!(
+                            "[gezi-engine] {kib_s:.0} KiB/s | 抢占累计 {} | 待下分片 {}",
+                            ctx.preempt_total.load(Ordering::Relaxed),
+                            ctx.queue.lock().unwrap().len(),
+                        );
+                        last = now;
+                        tick = Instant::now();
+                    }
+                }
+            }
+        })
+    };
+
     let mut handles = Vec::with_capacity(workers);
     for _ in 0..workers {
         // ⚠️ 每个 worker 必须**独立 open** 文件，不能用 try_clone：
@@ -515,6 +573,8 @@ pub async fn download(
     cancel.cancel();
     let _ = saver.await;
     progress_task.abort();
+    refiller.abort();
+    monitor.abort();
 
     if all_done && err.is_none() {
         resume::clear(&opts.dest);

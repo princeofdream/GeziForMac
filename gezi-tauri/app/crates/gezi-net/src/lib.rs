@@ -29,7 +29,13 @@ pub fn build_download_client() -> reqwest::Client {
         .connect_timeout(Duration::from_secs(15))
         // 两个数据块之间超过 30s 没有任何字节 → 认为连接已死，交给引擎重连。
         .read_timeout(Duration::from_secs(30))
-        .pool_max_idle_per_host(128)
+        // ⚠️ 禁用连接池 + 强制 HTTP/1.1：
+        // CDN 常见做法是「单连接跑几秒后开始限速」。若从池里复用旧连接，
+        // 所谓「抢占重连」其实还是同一条被限速的 TCP 连接，速度不会回来。
+        // h2 多路复用同理（多条 Range 挤在一条连接上），必须走 http/1.1。
+        // 多一次 TLS 握手的代价（几十毫秒）远小于被限速的损失。
+        .http1_only()
+        .pool_max_idle_per_host(0)
         .tcp_nodelay(true)
         .build()
         .expect("build download client")
