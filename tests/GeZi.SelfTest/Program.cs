@@ -1,5 +1,6 @@
 ﻿// GeZi —— 多网盘下载器 (Multi-cloud downloader)
 // Copyright (C) 2026  Yi Yuan
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by

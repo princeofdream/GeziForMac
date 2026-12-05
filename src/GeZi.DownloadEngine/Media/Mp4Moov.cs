@@ -1,5 +1,6 @@
 // 鸽子下载器 — 多网盘下载器
 // Copyright (C) 2026 鸽子下载器贡献者
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 //
 // 本程序是自由软件：你可以依据 GNU Affero 通用公共许可证（AGPL-3.0）
 // 的条款再分发和/或修改它，许可证由自由软件基金会发布，版本 3 或你选择的任何更新版本。

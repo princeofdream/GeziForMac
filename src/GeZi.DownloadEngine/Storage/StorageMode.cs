@@ -1,5 +1,6 @@
 // GeZi 鸽子下载器 — 多网盘下载器
 // Copyright (C) 2026  GeZi contributors
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 //
 // 本程序是自由软件：你可以再分发和/或修改它，依据 GNU Affero 通用公共许可证
 // 第 3 版（或更新版本）的条款，由自由软件基金会发布。

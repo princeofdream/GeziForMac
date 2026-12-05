@@ -1,5 +1,6 @@
 // GeZi 鸽子下载器 — 多网盘下载器
 // Copyright (C) 2026 huaotem-bot
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // 本文件是下载引擎的分片队列。

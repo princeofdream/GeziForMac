@@ -1,5 +1,6 @@
 // GeZi 鸽子下载器
 // Copyright (C) 2026 GeZi contributors
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // 默认取流实现：走 Windows 自带的 SChannel（HttpWebRequest）。

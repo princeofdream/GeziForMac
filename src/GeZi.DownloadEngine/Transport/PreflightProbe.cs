@@ -1,5 +1,6 @@
 // GeZi 鸽子下载器
 // Copyright (C) 2026 GeZi contributors
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // 下载前的连通性预检（DNS 解析 + TCP 握手，带退避重试）。
