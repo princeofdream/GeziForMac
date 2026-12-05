@@ -172,6 +172,8 @@ struct Ctx {
     preempt_tokens: AtomicUsize,
     /// 诊断用：累计抢占次数。
     preempt_total: AtomicUsize,
+    /// 抢占是否有收益：连续无收益就暂停，避免越抢越慢。
+    preempt_enabled: AtomicBool,
     min_speed: u64,
     cancel: CancellationToken,
     failed: AtomicBool,
@@ -278,7 +280,7 @@ async fn fetch(
 
 /// 这条连接是不是慢到该砍了。
 fn should_preempt(ctx: &Ctx, idx: usize, bytes: u64, elapsed: Duration, pos: i64, len: i64) -> bool {
-    if ctx.min_speed == 0 {
+    if ctx.min_speed == 0 || !ctx.preempt_enabled.load(Ordering::Relaxed) {
         return false;
     }
     let secs = elapsed.as_secs_f64().max(0.001);
@@ -438,6 +440,7 @@ pub async fn download(
         preempts: (0..base.chunks.len()).map(|_| AtomicU8::new(0)).collect(),
         preempt_tokens: AtomicUsize::new(workers),
         preempt_total: AtomicUsize::new(0),
+        preempt_enabled: AtomicBool::new(true),
         min_speed: opts.min_speed,
         cancel: cancel.clone(),
         failed: AtomicBool::new(false),
@@ -497,37 +500,69 @@ pub async fn download(
                 tokio::select! {
                     _ = cancel.cancelled() => break,
                     _ = tokio::time::sleep(Duration::from_secs(1)) => {
-                        let _ = ctx.preempt_tokens.fetch_update(
-                            Ordering::Relaxed, Ordering::Relaxed,
-                            |v| Some((v + workers).min(cap)),
-                        );
+                        if ctx.preempt_enabled.load(Ordering::Relaxed) {
+                            let _ = ctx.preempt_tokens.fetch_update(
+                                Ordering::Relaxed, Ordering::Relaxed,
+                                |v| Some((v + workers).min(cap)),
+                            );
+                        }
                     }
                 }
             }
         })
     };
 
-    // 诊断：每 10 秒把实际吞吐 / 累计抢占次数写到后端日志，
-    // 便于判断「降速到底是连接被限速，还是账号级总带宽上限」。
+    // 诊断 + 抢占收益反馈：每 10 秒评估一次。
+    // 若连续两个窗口都在抢占而吞吐没提升 → 判定为账号/节点级限速，
+    // 暂停抢占 60 秒（避免无谓的 TLS 握手与风控），之后只放 1 个令牌试探。
     let monitor = {
         let ctx = ctx.clone();
         let cancel = cancel.clone();
         tokio::spawn(async move {
-            let mut last = ctx.downloaded.load(Ordering::Relaxed);
+            let mut last_bytes = ctx.downloaded.load(Ordering::Relaxed);
+            let mut last_preempts = 0usize;
+            let mut last_speed = 0.0f64;
+            let mut no_gain = 0u8;
+            let mut paused_until: Option<Instant> = None;
             let mut tick = Instant::now();
             loop {
                 tokio::select! {
                     _ = cancel.cancelled() => break,
                     _ = tokio::time::sleep(Duration::from_secs(10)) => {
                         let now = ctx.downloaded.load(Ordering::Relaxed);
-                        let kib_s = (now.saturating_sub(last)) as f64
+                        let kib_s = (now.saturating_sub(last_bytes)) as f64
                             / tick.elapsed().as_secs_f64().max(0.001) / 1024.0;
+                        let preempts = ctx.preempt_total.load(Ordering::Relaxed);
+                        let delta = preempts.saturating_sub(last_preempts);
+
+                        if let Some(until) = paused_until {
+                            if Instant::now() >= until {
+                                paused_until = None;
+                                no_gain = 0;
+                                ctx.preempt_enabled.store(true, Ordering::Relaxed);
+                                ctx.preempt_tokens.store(1, Ordering::Relaxed);
+                            }
+                        } else if last_speed > 0.0 && delta > 0 {
+                            if kib_s >= last_speed * 1.05 {
+                                no_gain = 0;
+                            } else {
+                                no_gain = no_gain.saturating_add(1);
+                                if no_gain >= 2 {
+                                    paused_until = Some(Instant::now() + Duration::from_secs(60));
+                                    ctx.preempt_enabled.store(false, Ordering::Relaxed);
+                                    no_gain = 0;
+                                }
+                            }
+                        }
+
                         eprintln!(
-                            "[gezi-engine] {kib_s:.0} KiB/s | 抢占累计 {} | 待下分片 {}",
-                            ctx.preempt_total.load(Ordering::Relaxed),
+                            "[gezi-engine] {kib_s:.0} KiB/s | 抢占累计 {preempts} (+{delta}) | 待下分片 {} | 抢占{}",
                             ctx.queue.lock().unwrap().len(),
+                            if ctx.preempt_enabled.load(Ordering::Relaxed) { "开启" } else { "暂停 60s" },
                         );
-                        last = now;
+                        last_bytes = now;
+                        last_preempts = preempts;
+                        last_speed = kib_s;
                         tick = Instant::now();
                     }
                 }
