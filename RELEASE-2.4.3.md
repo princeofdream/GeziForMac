@@ -1,6 +1,7 @@
 # 鸽子下载器 v2.4.3
 
-> Windows 10 / 11（x64）｜.NET Framework 4.8｜AGPL-3.0｜作者 Yi Yuan
+> Windows 10 / 11（x64）｜.NET Framework 4.8｜AGPL-3.0｜原作者 Yi Yuan｜维护者 princeofdream（princeofdream@outlook.com）
+> 本仓库 Fork 自 [huaotem-bot/GeZi-downloader](https://github.com/huaotem-bot/GeZi-downloader)。
 
 这一版主要解决**下载到尾部卡在 99% 不动**的老毛病，同时补齐了账号续期、分享解析、收藏管理这一整条链路。
 

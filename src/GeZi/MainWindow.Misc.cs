@@ -1,5 +1,6 @@
 // GeZi —— 多网盘下载器 (Multi-cloud downloader)
 // Copyright (C) 2026  Yi Yuan
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
@@ -701,7 +702,8 @@ namespace GeZi
         // 用户要求：不弹新窗口，在右侧内容区显示，和设置/登录一致。
         // 旧的 AboutWindow 弹窗已废弃，但它里面的「赞赏码 / 检查更新 / 链接」功能必须保留。
 
-        private const string AboutRepoUrl = "https://github.com/huaotem-bot/GeZi-downloader";
+        // 本仓库 fork 自 huaotem-bot/GeZi-downloader（原作者 Yi Yuan），链接指向本 fork。
+        private const string AboutRepoUrl = "https://github.com/princeofdream/GeZi-downloader";
         private const string AboutBiliUrl = "https://b23.tv/gIoEfQM";
 
         /// <summary>把版本号填进关于页（页面加载时调用一次）。</summary>

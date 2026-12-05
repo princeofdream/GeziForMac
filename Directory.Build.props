@@ -18,5 +18,12 @@
   <PropertyGroup>
     <!-- 整个解决方案根目录 → /_/ -->
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+
+    <!-- 作者 / 版权（写进 exe、dll 的「文件属性 → 详细信息」）：
+         本仓库 fork 自 huaotem-bot/GeZi-downloader，原始代码版权归原作者 Yi Yuan，
+         本 fork 的修改部分归 princeofdream。 -->
+    <Authors>princeofdream</Authors>
+    <Company>princeofdream</Company>
+    <Copyright>Copyright (C) 2026 princeofdream &lt;princeofdream@outlook.com&gt;; fork of huaotem-bot/GeZi-downloader (original author Yi Yuan)</Copyright>
   </PropertyGroup>
 </Project>

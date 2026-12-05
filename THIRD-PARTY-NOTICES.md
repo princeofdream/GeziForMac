@@ -3,8 +3,10 @@
 **鸽子下载（GeZi）** 在开发与分发过程中使用了以下第三方开源组件。
 本文件汇总各组件的来源、版本、许可证，并附上许可证全文（见文末附录）。
 
-> 本项目的自有代码以 **GNU Affero General Public License v3.0**（见根目录 `LICENSE`）发布，
-> 版权归 **Yi Yuan** 所有（Copyright (C) 2026 Yi Yuan）。
+> 本项目的自有代码以 **GNU Affero General Public License v3.0**（见根目录 `LICENSE`）发布。
+> 本仓库 Fork 自 [huaotem-bot/GeZi-downloader](https://github.com/huaotem-bot/GeZi-downloader)：
+> 原始代码版权归原作者 **Yi Yuan** 所有（Copyright (C) 2026 Yi Yuan），
+> 本 fork 的修改部分版权归 **princeofdream**（Copyright (C) 2026 princeofdream &lt;princeofdream@outlook.com&gt;）。
 > 下列第三方组件的许可证均与 AGPL-3.0 **兼容**（Apache-2.0 是宽松许可，
 > 允许被 AGPL-3.0 项目包含）。
 

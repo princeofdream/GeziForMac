@@ -1,5 +1,6 @@
 // GeZi —— 多网盘下载器 (Multi-cloud downloader)
 // Copyright (C) 2026  Yi Yuan
+// Copyright (C) 2026  princeofdream <princeofdream@outlook.com> (fork modifications)
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
@@ -35,8 +36,13 @@ namespace GeZi.Services
     /// </summary>
     public sealed class GitHubReleaseChecker
     {
-        /// <summary>仓库归属（与 README 的开源地址一致）。</summary>
-        public const string RepoOwner = "huaotem-bot";
+        /// <summary>
+        /// 仓库归属（与 README 的开源地址一致）。
+        /// 本仓库 fork 自 huaotem-bot/GeZi-downloader；检查更新读的是**本 fork** 的 Release。
+        /// ⚠️ 本 fork 还没发过 Release 时，接口返回 404，检查更新会静默当作「已是最新」；
+        /// 想改成跟上游更新，把这里换回 "huaotem-bot" 即可。
+        /// </summary>
+        public const string RepoOwner = "princeofdream";
 
         /// <summary>仓库名（与 README 的开源地址一致）。</summary>
         public const string RepoName = "GeZi-downloader";

@@ -4,14 +4,18 @@
 > 分享链接解析、免转存直链、高并发多连接下载、边下边播、多账号管理、深色模式。
 > 基于 **.NET Framework 4.8 + WPF** 开发，第三方库固化随仓库分发（仅内嵌登录需还原 1 个 NuGet 包）。
 
+> 🍴 **本仓库是 Fork**：Fork 自 [huaotem-bot/GeZi-downloader](https://github.com/huaotem-bot/GeZi-downloader)，
+> 原作者 **Yi Yuan**。本仓库在其基础上做二次开发，原作者的署名与原始版权声明一律保留不变。
+> 当前维护者：**princeofdream**（[princeofdream@outlook.com](mailto:princeofdream@outlook.com)）。
+
 <p align="center">
   <img src="src/GeZi/Resources/app-logo.png" width="120" alt="鸽子下载">
 </p>
 <p align="center">
-  <img src="https://img.shields.io/github/repo-size/huaotem-bot/GeZi-downloader?style=social" alt="Repo Size">
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=huaotem-bot.GeZi-downloader&radius=12" alt="Visitors">
-  <img src="https://img.shields.io/github/license/huaotem-bot/GeZi-downloader?style=social" alt="License">
-  <img src="https://img.shields.io/github/stars/huaotem-bot/GeZi-downloader?style=social" alt="Stars">
+  <img src="https://img.shields.io/github/repo-size/princeofdream/GeZi-downloader?style=social" alt="Repo Size">
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=princeofdream.GeZi-downloader&radius=12" alt="Visitors">
+  <img src="https://img.shields.io/github/license/princeofdream/GeZi-downloader?style=social" alt="License">
+  <img src="https://img.shields.io/github/stars/princeofdream/GeZi-downloader?style=social" alt="Stars">
 </p>
 
 ---
@@ -77,7 +81,8 @@
 
 ### 方式一：下载发行版（推荐）
 
-1. 从 [Releases](https://github.com/huaotem-bot/GeZi-downloader/releases) 下载 `GeZi-v2.4.4-win-x64.zip` 并解压到任意目录
+1. 从 [Releases](https://github.com/princeofdream/GeZi-downloader/releases) 下载 `GeZi-v2.4.4-win-x64.zip` 并解压到任意目录
+   （本 fork 尚未发布产物时，可改用[上游仓库 Releases](https://github.com/huaotem-bot/GeZi-downloader/releases)）
 2. 双击 `GeZi-download.exe` 即可运行
 3. 若系统缺少 .NET Framework 4.8，Windows 会弹窗提示，按引导安装即可
 
@@ -163,7 +168,8 @@ GeZi/
 本项目以 **GNU Affero General Public License v3.0** 发布，详见 [LICENSE](LICENSE)。
 
 ```
-Copyright (C) 2026  Yi Yuan
+Copyright (C) 2026  Yi Yuan（原始作者，https://github.com/huaotem-bot/GeZi-downloader）
+Copyright (C) 2026  princeofdream <princeofdream@outlook.com>（本 fork 的修改部分）
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -214,6 +220,8 @@ AGPL-3.0 与 GPL-3.0 是**单向兼容**的：GPL 代码可以并入 AGPL 工程
 ---
 
 ## 🙏 致谢
+感谢原作者 **Yi Yuan** 与上游项目 [huaotem-bot/GeZi-downloader](https://github.com/huaotem-bot/GeZi-downloader)，
+本仓库的绝大部分代码来自该仓库。
 感谢 [ZXing.Net](https://github.com/micjahn/ZXing.Net/) 提供的二维码解码能力，
 以及 [Python](https://www.python.org/) 社区。
 

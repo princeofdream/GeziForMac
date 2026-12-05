@@ -1,6 +1,7 @@
 # 鸽子下载器 v2.4.4
 
-> Windows 10 / 11（x64）｜.NET Framework 4.8｜AGPL-3.0｜作者 Yi Yuan
+> Windows 10 / 11（x64）｜.NET Framework 4.8｜AGPL-3.0｜原作者 Yi Yuan｜维护者 princeofdream（princeofdream@outlook.com）
+> 本仓库 Fork 自 [huaotem-bot/GeZi-downloader](https://github.com/huaotem-bot/GeZi-downloader)。
 
 这一版修掉了一个**致命问题**：点「检查更新」之后界面只显示「发现新版本」，却**没有任何弹窗**，用户没法下载新版。修好之后，更新窗口会正常弹出，并且可以直接把安装包下载下来。
 

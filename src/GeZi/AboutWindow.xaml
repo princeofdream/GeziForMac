@@ -137,11 +137,11 @@
                             <TextBlock x:Name="RepoText" Text="开源地址"/>
                         </Button>
                         <Button x:Name="BiliBtn" Click="OnBiliClick"
-                                AutomationProperties.Name="打开作者B站主页"
+                                AutomationProperties.Name="打开原作者B站主页"
                                 Style="{StaticResource GhostButton}"
                                 Padding="12,6" FontSize="11" Margin="8,0,0,0"
-                                ToolTip="在浏览器中打开作者 B 站主页">
-                            <TextBlock x:Name="BiliText" Text="作者 B 站"/>
+                                ToolTip="在浏览器中打开原作者 B 站主页">
+                            <TextBlock x:Name="BiliText" Text="原作者 B 站"/>
                         </Button>
                     </StackPanel>
 
@@ -161,6 +161,9 @@
                                        TextWrapping="Wrap"><Run Text="本项目" /><Run
                                         Text="完全开源" FontWeight="SemiBold" /><Run
                                         Text="（AGPL-3.0），源码公开可审计。无广告、无遥测、不收集任何用户数据；登录凭据仅以 Windows DPAPI 加密保存在本机，不会外传。第三方组件许可见仓库内 THIRD-PARTY-NOTICES.md。" /></TextBlock>
+                            <TextBlock Style="{StaticResource ProseText}" FontSize="11" Margin="0,6,0,0"
+                                       TextWrapping="Wrap"
+                                       Text="本仓库 Fork 自 huaotem-bot/GeZi-downloader（原作者 Yi Yuan），当前维护者 princeofdream（princeofdream@outlook.com）。" />
                         </StackPanel>
                     </Border>
 
