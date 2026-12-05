@@ -74,16 +74,11 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- logo 本身是白底图 → 深色主题下会顶出一个白方块。
-                                 套一个圆角"图标底"把它变成有意的应用图标，两种主题都好看。 -->
-                            <Border Grid.Column="0" Width="62" Height="62" CornerRadius="12"
-                                    Background="White"
-                                    BorderBrush="{DynamicResource BorderBrushSoft}"
-                                    BorderThickness="1"
-                                    VerticalAlignment="Center">
-                                <Image Source="/Resources/app-logo.png" Width="54" Height="54"
-                                       RenderOptions.BitmapScalingMode="HighQuality"/>
-                            </Border>
+                            <!-- 新图标自带深色渐变圆角底（透明圆角），不再需要白色"图标底"，
+                                 直接铺出去即可，深色 / 浅色主题下都不会顶出一个方块。 -->
+                            <Image Grid.Column="0" Source="/Resources/app-logo.png"
+                                   Width="62" Height="62" VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
 
                             <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">

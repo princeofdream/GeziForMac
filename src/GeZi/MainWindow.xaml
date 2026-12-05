@@ -112,9 +112,8 @@
                         <!-- 品牌区（右边带一个「?」关于按钮 —— 用户要求「在右边增加一个圆圈里边有个？的关于按钮」） -->
                         <StackPanel Grid.Row="0" Margin="20,18,20,14">
                             <StackPanel Orientation="Horizontal">
-                        <!-- 品牌 Logo：用真实应用图标（衔橄榄枝的鸽子）。
-                             图标本身是"浅底圆角方块 + 深色鸽子"，自带透明圆角，
-                             所以不再需要外面那层蓝色底 + 白色线稿箭头。 -->
+                        <!-- 品牌 Logo：真实应用图标（深色渐变圆角底 + 白色飞鸽剪影），
+                             自带透明圆角，不需要外面的底色块。源文件见 Resources/app-logo.svg。 -->
                         <Image Source="/Resources/app-logo.png" Width="30" Height="30"
                                Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                 <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
@@ -3010,16 +3009,11 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- 应用图标：48px，带浅底圆角，比纯图标更有"产品感" -->
-                                    <Border Grid.Column="0" Width="56" Height="56" CornerRadius="14"
-                                            Background="{DynamicResource SurfaceSunkenBrush}"
-                                            BorderBrush="{DynamicResource BorderBrushSoft}"
-                                            BorderThickness="1"
-                                            VerticalAlignment="Center">
-                                        <Image Source="/Resources/app-logo.png" Width="40" Height="40"
-                                               Stretch="Uniform"
-                                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    </Border>
+                                    <!-- 应用图标：56px，图标自带深色渐变圆角底，直接铺，不再套浅底卡片 -->
+                                    <Image Grid.Column="0" Source="/Resources/app-logo.png"
+                                           Width="56" Height="56" Stretch="Uniform"
+                                           VerticalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
 
                                     <!-- 名称 + 一句话定位 -->
                                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">

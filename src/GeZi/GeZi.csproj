@@ -32,7 +32,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>GeZi.App</StartupObject>
     <!-- 应用图标：exe 文件图标 + 任务栏/Alt-Tab 图标。
-         图标是"衔橄榄枝的鸽子"，与「鸽子下载」对应（用户提供）。
+         图标是"深色渐变圆角底 + 白色飞鸽剪影"，与「鸽子下载」对应。
+         源文件 Resources\app-logo.svg（1024×1024），位图与 .ico 均由它导出：
+           rsvg-convert -w 1024 -h 1024 app-logo.svg -o app-logo.png
+           npx tauri icon app-logo.png   # 产出 icon.ico，复制为 Resources\app.ico
          另外把 .ico 也作为 WPF Resource 发布，供窗口 Icon 使用。 -->
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <!-- PathMap：把编译机的绝对路径映射成占位前缀。
