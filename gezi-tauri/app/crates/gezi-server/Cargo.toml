@@ -1,0 +1,18 @@
+[package]
+name = "gezi-server"
+version = "0.1.0"
+edition = "2021"
+description = "鸽子下载无头服务端：浏览器里管理，适合部署到 NAS"
+
+[[bin]]
+name = "gezi-server"
+path = "src/main.rs"
+
+[dependencies]
+gezi-service = { path = "../gezi-service" }
+axum = "0.8"
+tower-http = { version = "0.6", features = ["fs"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures-util = "0.3"

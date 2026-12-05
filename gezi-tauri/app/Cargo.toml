@@ -1,0 +1,11 @@
+[workspace]
+resolver = "3"
+members = ["src-tauri", "crates/*"]
+
+# 发布优化（原在 src-tauri/Cargo.toml，workspace 下必须放根）
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

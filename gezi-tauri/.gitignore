@@ -1,0 +1,10 @@
+# gezi-tauri 子工程（Tauri 版本）忽略规则
+# app/.gitignore 已覆盖 node_modules / dist，此处统一兜底各 crate 的 Rust 构建产物。
+
+# cargo 构建输出（app/target、probe/target、src-tauri/target 等）
+**/target/
+
+# 本地环境覆盖
+*.local
+.env
+.env.*

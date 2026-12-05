@@ -35,6 +35,7 @@ gezi-selftest-*/
 bin/
 obj/
 [Pp]ublish/
+/output/
 *.pdb
 *.log
 *.verifybak
