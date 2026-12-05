@@ -1,7 +1,7 @@
 {
   "name": "gezi",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "princeofdream <princeofdream@outlook.com>",
   "description": "鸽子下载（GeZi）Fork，上游：https://github.com/huaotem-bot/GeZi-downloader",
   "type": "module",
