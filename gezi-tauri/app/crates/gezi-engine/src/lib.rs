@@ -513,8 +513,9 @@ pub async fn download(
     };
 
     // 诊断 + 抢占收益反馈：每 10 秒评估一次。
-    // 若连续两个窗口都在抢占而吞吐没提升 → 判定为账号/节点级限速，
-    // 暂停抢占 60 秒（避免无谓的 TLS 握手与风控），之后只放 1 个令牌试探。
+    // 抢占的作用是「把速度维持在高位」，不能用相邻窗口的增速来判断。
+    // 因此只做一次 10 秒 A/B 对照：关掉抢占后若速度明显下降 → 确认有效并长期开启；
+    // 若速度持平 → 判定无收益，停止抢占。
     let monitor = {
         let ctx = ctx.clone();
         let cancel = cancel.clone();
@@ -524,6 +525,9 @@ pub async fn download(
             let mut last_speed = 0.0f64;
             let mut no_gain = 0u8;
             let mut paused_until: Option<Instant> = None;
+            let mut trial = false;
+            let mut trial_speed = 0.0f64;
+            let mut confirmed_gain = false;
             let mut tick = Instant::now();
             loop {
                 tokio::select! {
@@ -538,27 +542,41 @@ pub async fn download(
                         if let Some(until) = paused_until {
                             if Instant::now() >= until {
                                 paused_until = None;
-                                no_gain = 0;
-                                ctx.preempt_enabled.store(true, Ordering::Relaxed);
-                                ctx.preempt_tokens.store(1, Ordering::Relaxed);
-                            }
-                        } else if last_speed > 0.0 && delta > 0 {
-                            if kib_s >= last_speed * 1.05 {
-                                no_gain = 0;
-                            } else {
-                                no_gain = no_gain.saturating_add(1);
-                                if no_gain >= 2 {
-                                    paused_until = Some(Instant::now() + Duration::from_secs(60));
-                                    ctx.preempt_enabled.store(false, Ordering::Relaxed);
-                                    no_gain = 0;
+                                if trial {
+                                    // A/B 对照结束：暂停期间若明显变慢，说明抢占是有收益的。
+                                    // 一旦确认就长期开启，不再因为「速度平稳」误判成无收益。
+                                    if kib_s < trial_speed * 0.9 {
+                                        confirmed_gain = true;
+                                    }
+                                    trial = false;
                                 }
+                                ctx.preempt_enabled.store(true, Ordering::Relaxed);
+                                no_gain = 0;
+                            }
+                        } else if !confirmed_gain && last_speed > 0.0 && delta > 0 {
+                            // 「速度平稳」不等于抢占无收益 —— 抢占的价值是把速度
+                            // 维持在高位，而不是让它一串界面持续上涨。
+                            // 所以只做一次 10 秒对照，用关掉后的速度来判定。
+                            no_gain = no_gain.saturating_add(1);
+                            if no_gain >= 2 {
+                                trial_speed = kib_s;
+                                trial = true;
+                                paused_until = Some(Instant::now() + Duration::from_secs(10));
+                                ctx.preempt_enabled.store(false, Ordering::Relaxed);
+                                no_gain = 0;
                             }
                         }
 
+                        let state = if let Some(until) = paused_until {
+                            if trial { "对照暂停 10s" } else { "暂停中" }
+                        } else if confirmed_gain {
+                            "开启(已确认收益)"
+                        } else {
+                            "开启"
+                        };
                         eprintln!(
-                            "[gezi-engine] {kib_s:.0} KiB/s | 抢占累计 {preempts} (+{delta}) | 待下分片 {} | 抢占{}",
+                            "[gezi-engine] {kib_s:.0} KiB/s | 抢占累计 {preempts} (+{delta}) | 待下分片 {} | 抢占{state}",
                             ctx.queue.lock().unwrap().len(),
-                            if ctx.preempt_enabled.load(Ordering::Relaxed) { "开启" } else { "暂停 60s" },
                         );
                         last_bytes = now;
                         last_preempts = preempts;
