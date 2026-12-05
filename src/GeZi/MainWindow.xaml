@@ -112,7 +112,7 @@
                         <!-- 品牌区（右边带一个「?」关于按钮 —— 用户要求「在右边增加一个圆圈里边有个？的关于按钮」） -->
                         <StackPanel Grid.Row="0" Margin="20,18,20,14">
                             <StackPanel Orientation="Horizontal">
-                        <!-- 品牌 Logo：真实应用图标（深色渐变圆角底 + 白色飞鸽剪影），
+                        <!-- 品牌 Logo：真实应用图标（深色渐变圆角底 + 白色速度线箭头），
                              自带透明圆角，不需要外面的底色块。源文件见 Resources/app-logo.svg。 -->
                         <Image Source="/Resources/app-logo.png" Width="30" Height="30"
                                Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>

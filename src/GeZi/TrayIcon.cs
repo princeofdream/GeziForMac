@@ -103,8 +103,9 @@ namespace GeZi
 
         /// <summary>
         /// 托盘图标 = 主题主色 + `IconDownload` 几何（向下箭头 + 底线）。
-        /// 那是"衔橄榄枝的鸽子"，缩到 16px 后几乎看不清，
+        /// 旧版 app.ico 是"衔橄榄枝的鸽子"，缩到 16px 后几乎看不清，
         /// 外面还带一大圈白底方块，在深色任务栏上很突兀（用户反馈「不好看」）。
+        /// 现在主图标也换成了箭头方向，与这里的矢量箭头一脉相承。
         /// 直接把矢量图标渲染成位图更清晰，也能自动跟随 DPI（16/20/24/32px）。
         /// </summary>
         internal static System.Drawing.Icon BuildTrayIcon()

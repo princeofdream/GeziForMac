@@ -1,13 +1,17 @@
 <!--
   鸽子下载（GeZi）应用图标 · 源文件（1024×1024）
-  设计：深靛蓝→青绿渐变圆角底，白色飞鸽剪影（上扬后掠翅 + 燕尾 + 圆头尖喙 / 负空间眼睛）。
+  设计：深靛蓝→青绿渐变圆角底 + 白色向下箭头，箭杆两侧各两条错落速度线（强调「快」）。
+  文字型方案在小尺寸下会糊，最终选了这个纯图形方向。
+
   改这个文件即可，导出位图：
-    rsvg-convert -w 1024 -h 1024 app-logo.svg -o app-logo.png
-    npx tauri icon app-logo.png      # 生成 Tauri 全套图标（含 .icns / .ico）
+    rsvg-convert -w 512 -h 512  app-logo.svg -o app-logo.png     # WPF 界面用
+    rsvg-convert -w 1024 -h 1024 app-logo.svg -o icon-source.png  # Tauri 输入
+    npx tauri icon icon-source.png   # 生成 Tauri 全套图标（含 .icns / .ico）
+    cp ../src-tauri/icons/icon.ico ../../src/GeZi/Resources/app.ico
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0.10" y1="0.02" x2="0.90" y2="0.98">
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
       <stop offset="0" stop-color="#2A2A6E"/>
       <stop offset="0.55" stop-color="#1B5C7C"/>
       <stop offset="1" stop-color="#14BFA0"/>
@@ -16,19 +20,14 @@
 
   <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
 
-  <g transform="translate(512 512) scale(1.14) translate(-536 -482)">
-    <g fill="#ffffff">
-      <!-- 后掠翅 -->
-      <path d="M468 516 C460 378 548 288 678 244 Q696 306 682 366 C670 448 640 488 604 512 Z"/>
-      <!-- 身体 -->
-      <ellipse cx="512" cy="552" rx="206" ry="106" transform="rotate(-10 512 552)"/>
-      <!-- 燕尾 -->
-      <path d="M386 506 L232 452 L300 546 L222 602 L386 606 Z"/>
-      <!-- 头 -->
-      <circle cx="708" cy="404" r="76"/>
-      <!-- 喙 -->
-      <polygon points="762,384 838,404 762,424"/>
-    </g>
-    <circle cx="732" cy="384" r="12" fill="url(#bg)"/>
+  <g transform="translate(0,22)" fill="#ffffff">
+    <!-- 两侧速度线：内端对齐箭杆，外端错落 -->
+    <rect x="250" y="292" width="150" height="54" rx="27"/>
+    <rect x="200" y="384" width="200" height="54" rx="27"/>
+    <rect x="624" y="292" width="150" height="54" rx="27"/>
+    <rect x="624" y="384" width="200" height="54" rx="27"/>
+    <!-- 箭杆 + 箭头 -->
+    <rect x="480" y="250" width="64" height="250" rx="16"/>
+    <polygon points="368,486 656,486 512,730"/>
   </g>
 </svg>
