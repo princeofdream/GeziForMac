@@ -20,7 +20,11 @@ pub const TEMP_DIR_NAME: &str = "GeZi临时转存";
 /// `__puus` 约 3 小时过期；空闲超过这个时长就先换新令牌再发请求。
 const PUUS_TTL_SECS: i64 = 90 * 60;
 /// 分片并发连接数。
-pub const DOWNLOAD_CONNECTIONS: usize = 16;
+///
+/// 每个连接下一片（默认 8MB），32 条连接 ≈ 256MB 在途。
+/// 夸克 CDN 实测可承受数百条并发（C# 版默认 512），32 属于保守值：
+/// 既能吃满家用/机房带宽，又不容易触发风控。链路更快可继续往上调。
+pub const DOWNLOAD_CONNECTIONS: usize = 32;
 
 // ---------------- 对外数据结构（同时是前后端的线上格式） ----------------
 
@@ -793,6 +797,8 @@ impl Service {
             validator: String::new(),
             source_key,
             concurrency: DOWNLOAD_CONNECTIONS,
+            chunk_size: gezi_engine::DEFAULT_CHUNK_SIZE,
+            min_speed: gezi_engine::DEFAULT_MIN_SPEED,
             ua: gezi_providers::API_UA.to_string(),
             referer: gezi_providers::REFERER.to_string(),
             cookie,

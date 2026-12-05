@@ -17,6 +17,24 @@ pub fn build_client() -> reqwest::Client {
         .expect("build reqwest client")
 }
 
+/// 下载专用客户端：**不设整体超时**，只留连接超时与读超时。
+///
+/// 为什么不能复用 [`build_client`]：那里的 `timeout(60s)` 是整个请求（含读 body）的
+/// 硬超时，一个 8MB 分片在慢速链路上跑满 60 秒就会被直接掐断，
+/// 表现为「下着下着就报错/中断」。下载的正确语义是：
+/// 连接阶段限时（15s），**数据块之间**限时（`read_timeout`），整条流不限时。
+pub fn build_download_client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .use_rustls_tls()
+        .connect_timeout(Duration::from_secs(15))
+        // 两个数据块之间超过 30s 没有任何字节 → 认为连接已死，交给引擎重连。
+        .read_timeout(Duration::from_secs(30))
+        .pool_max_idle_per_host(128)
+        .tcp_nodelay(true)
+        .build()
+        .expect("build download client")
+}
+
 /// 解析 `k=v; k2=v2` 形式的 Cookie 串。
 pub fn parse_cookies(s: &str) -> HashMap<String, String> {
     let mut d = HashMap::new();
